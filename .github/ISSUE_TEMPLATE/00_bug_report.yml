@@ -1,0 +1,115 @@
+name: Bug report
+description: Something in the provider doesn't work as expected, such as an error, a crash, a perpetual diff or a wrong value in state.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please [search existing issues](https://github.com/anthropics/terraform-provider-anthropic/issues?q=is%3Aissue) first in case it's already been reported.
+
+        > [!WARNING]
+        > This provider uses Admin API keys and other credentials. Remove API keys, tokens, organization IDs and any other secrets from configuration, plan output and logs before you post them.
+
+  - type: input
+    id: provider_version
+    attributes:
+      label: Provider version
+      description: The `anthropics/anthropic` version from `terraform version` or `.terraform.lock.hcl`.
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: terraform_version
+    attributes:
+      label: Terraform or OpenTofu version
+      description: Output of `terraform version` or `tofu version`.
+      placeholder: Terraform v1.15.6 on linux_amd64
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: The `platform` set in the provider block.
+      options:
+        - anthropic (default)
+        - aws
+        - google_cloud
+        - bedrock
+    validations:
+      required: true
+
+  - type: textarea
+    id: affected_resources
+    attributes:
+      label: Affected resources or data sources
+      placeholder: |
+        - `anthropic_workspace`
+        - `anthropic_beta_agent`
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: Actual behavior
+      description: What happened instead, including the error message if there was one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Minimal configuration
+      description: The smallest configuration that reproduces the problem, without external modules.
+      render: hcl
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. `terraform apply`
+        2. Change `name` on the workspace
+        3. `terraform plan` shows a diff that never goes away
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug output
+      description: |
+        Run with `TF_LOG=DEBUG` and paste the relevant part, or link to a gist. Check it for secrets first.
+      render: console
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Anything else, such as whether this worked in an earlier version or a workaround you found.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: secrets_removed
+    attributes:
+      label: Before submitting
+      options:
+        - label: I've removed API keys, tokens and other secrets from everything above.
+          required: true

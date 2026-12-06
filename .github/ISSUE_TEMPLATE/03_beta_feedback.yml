@@ -1,0 +1,24 @@
+name: Beta feedback
+description: General feedback on the public beta, such as what works well, what's confusing or what's missing.
+labels:
+  - feedback
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The provider is in public beta and feedback shapes what comes next. For a specific bug or feature, please use those forms instead.
+
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Feedback
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: How are you using the provider?
+      description: Optional. For example, managing workspaces per team, agents in CI or a multi-platform setup.
+    validations:
+      required: false

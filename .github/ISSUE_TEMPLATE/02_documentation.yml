@@ -1,0 +1,27 @@
+name: Documentation
+description: Something in the provider docs or examples is missing, wrong or unclear.
+labels:
+  - documentation
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or file
+      description: A link to the Registry page, the docs page or the file in `docs/` or `examples/`.
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong or missing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested change
+      description: Optional. What it should say instead.
+    validations:
+      required: false
