@@ -146,6 +146,13 @@ func ResolveWorkspace(configured string) (string, error) {
 	return value, nil
 }
 
+// SelectWorkspace is the request option that names workspace id (an id from
+// ResolveWorkspace) on every request. A personal or service account key that
+// isn't scoped to a workspace acts in the workspace a request names this way.
+func SelectWorkspace(id string) option.RequestOption {
+	return option.WithHeader(workspaceIDHeader, id)
+}
+
 // CheckWorkspace fails unless the verified identity acts in workspace want (an
 // id from ResolveWorkspace). A response that named no workspace fails too.
 func CheckWorkspace(got Identity, want string) error {

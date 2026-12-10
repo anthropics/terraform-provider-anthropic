@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -24,6 +25,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/anthropics/terraform-provider-anthropic/internal"
+	"github.com/anthropics/terraform-provider-anthropic/internal/platform"
 )
 
 const (
@@ -974,8 +976,27 @@ func TestAnAdminAPIKeyByItsPrefixSkipsTheModelsProbe(t *testing.T) {
 // The models probe refuses a key that isn't scoped to a workspace with a 400.
 func TestKeyNotScopedToAWorkspaceIsVerifiedThroughTheAdminAPI(t *testing.T) {
 	isolateEnv(t)
+	var mu sync.Mutex
+	var named []string // the anthropic-workspace-id header of each request
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("content-type", "application/json")
+		workspace := r.Header.Get("anthropic-workspace-id")
+		mu.Lock()
+		named = append(named, workspace)
+		mu.Unlock()
+		// A request that names a workspace acts in it, like one from a key
+		// scoped to that workspace. The key reaches testWorkspace alone.
+		if r.URL.Path != "/v1/organizations/me" && workspace == testWorkspace {
+			w.Header().Set("anthropic-organization-id", testOrg)
+			w.Header().Set("anthropic-workspace-id", testWorkspace)
+			_, _ = w.Write([]byte(`{"data":[]}`))
+			return
+		}
+		if r.URL.Path != "/v1/organizations/me" && workspace != "" {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte(`{"type":"error","error":{"type":"not_found_error","message":"workspace not found"}}`))
+			return
+		}
 		if r.URL.Path != "/v1/organizations/me" {
 			w.WriteHeader(http.StatusBadRequest)
 			_, _ = w.Write([]byte(`{"type":"error","error":{"type":"invalid_request_error","message":"This API key is not scoped to a workspace, so this request must include the anthropic-workspace-id header with the ID of the workspace to use. Add the header, or use an API key that is scoped to a workspace."}}`))
@@ -1004,9 +1025,39 @@ func TestKeyNotScopedToAWorkspaceIsVerifiedThroughTheAdminAPI(t *testing.T) {
 		t.Fatalf("want the organization mismatch error, got %v", errorSummaries(resp))
 	}
 
+	// workspace_id selects the workspace for such a key: the run acts there,
+	// and every request after the first probe names it.
+	mu.Lock()
+	named = nil
+	mu.Unlock()
 	resp = configure(t, map[string]string{"organization_id": testOrg, "workspace_id": testWorkspace, "base_url": api.URL})
-	if errs := resp.Diagnostics.Errors(); len(errs) != 1 || errs[0].Summary() != "Workspace check failed" || !strings.Contains(errs[0].Detail(), "cannot be combined with workspace_id") || resp.ResourceData != nil {
-		t.Fatalf("want the workspace check to refuse the key, got %v", errorSummaries(resp))
+	if errs := errorSummaries(resp); len(errs) != 0 || resp.ResourceData == nil {
+		t.Fatalf("workspace_id must select the workspace for a key that isn't scoped to one, got %v", errs)
+	}
+	data := resp.ResourceData.(*platform.ProviderData)
+	if data.WorkspaceID != testWorkspace || data.OrganizationScoped {
+		t.Errorf("WorkspaceID = %q, OrganizationScoped = %t, want %q, false", data.WorkspaceID, data.OrganizationScoped, testWorkspace)
+	}
+	if w := resp.Diagnostics.Warnings(); len(w) != 1 || !strings.Contains(w[0].Detail(), "workspace "+testWorkspace) {
+		t.Errorf("the run must report the workspace it acts in, got %v", w)
+	}
+	var ignored any
+	if err := data.Client.Get(context.Background(), "v1/models?limit=1", nil, &ignored); err != nil {
+		t.Fatalf("a resource's request must act in the workspace: %v", err)
+	}
+	mu.Lock()
+	got := slices.Clone(named)
+	mu.Unlock()
+	// The first check (the models probe, then the Admin API) names none; the
+	// second check and the resource's request name the workspace.
+	if want := []string{"", "", testWorkspace, testWorkspace}; !slices.Equal(got, want) {
+		t.Errorf("want the requests to name the workspaces %q, got %q", want, got)
+	}
+
+	// A workspace the key can't reach stops the run, naming the workspace.
+	resp = configure(t, map[string]string{"organization_id": testOrg, "workspace_id": "wrkspc_01other", "base_url": api.URL})
+	if errs := resp.Diagnostics.Errors(); len(errs) != 1 || errs[0].Summary() != "Workspace check failed" || !strings.Contains(errs[0].Detail(), "wrkspc_01other") || resp.ResourceData != nil {
+		t.Fatalf("want the workspace check to refuse a workspace the key can't reach, got %v", errorSummaries(resp))
 	}
 }
 
