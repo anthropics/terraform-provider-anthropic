@@ -136,7 +136,7 @@ func ProviderSchema(ctx context.Context) schema.Schema {
 				Optional:    true,
 			},
 			"workspace_id": schema.StringAttribute{
-				Description: "The `wrkspc_...` ID of the workspace to manage. Required when `platform` is `aws` or `google_cloud`. The provider stops if the credentials are for another workspace. Omit it for an organization-level credential. When `platform` is `bedrock`, the Amazon Bedrock project ID instead: a `proj_...` ID, or `default` (used when unset). The provider doesn't check that the project exists.",
+				Description: "The `wrkspc_...` ID of the workspace to manage. Required when `platform` is `aws` or `google_cloud`. The provider stops if the credentials are for another workspace. With a personal or service account key that isn't scoped to a workspace, the provider sends it as the `anthropic-workspace-id` header on every request, so the run acts in that workspace. Omit it for an Admin API key or an `org:admin` login or federation token. When `platform` is `bedrock`, the Amazon Bedrock project ID instead: a `proj_...` ID, or `default` (used when unset). The provider doesn't check that the project exists.",
 				Optional:    true,
 			},
 			"base_url": schema.StringAttribute{
@@ -412,6 +412,24 @@ func (p *AnthropicProvider) Configure(ctx context.Context, req provider.Configur
 		// render it through the same redaction as every other diagnostic.
 		resp.Diagnostics.AddAttributeError(path.Root("organization_id"), "Organization check failed", logging.ErrorDetail(err, nil))
 		return
+	}
+	// A personal or service account key that isn't scoped to a workspace acts
+	// in the workspace each request names in the anthropic-workspace-id header,
+	// so for such a key workspace_id selects the workspace: every request names
+	// it, and the checks run again on what the API answers in that workspace.
+	// Admin API keys and `org:admin` tokens are left as they are, and the
+	// workspace check below still refuses them.
+	if identity.NoWorkspaceKey && workspaceID != "" {
+		client = anthropic.NewClient(append(slices.Clone(opts), orgguard.SelectWorkspace(workspaceID))...)
+		data.extendHeaders(&client)
+		identity, err = orgguard.Verify(ctx, &client, orgID, credential)
+		if err == nil && identity.OrganizationScoped {
+			err = errors.New("the API answered as if no workspace had been named")
+		}
+		if err != nil {
+			resp.Diagnostics.AddAttributeError(path.Root("workspace_id"), "Workspace check failed", fmt.Sprintf("The credential from %s is a personal or service account key that isn't scoped to a workspace, so the provider sends workspace_id = %s as the workspace for every request. The API did not accept that workspace: %s\n\nCheck that the workspace exists and that the key's user or service account can reach it.", credentialSource, workspaceID, logging.ErrorDetail(err, nil)))
+			return
+		}
 	}
 	if identity.ID == orgguard.Unchecked {
 		resp.Diagnostics.AddAttributeWarning(path.Root("organization_id"), "Organization check disabled", fmt.Sprintf("organization_id = %q turns off the organization check, so this run reads and changes whatever the credentials can reach. Set organization_id to the organization's UUID to turn the check on.", orgguard.Unchecked))
