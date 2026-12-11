@@ -552,6 +552,8 @@ func (p *AnthropicProvider) DataSources(ctx context.Context) []func() datasource
 		workspace.NewWorkspaceDataSource,
 		workspace.NewWorkspacesDataSource,
 		workspace_rate_limit.NewWorkspaceRateLimitsDataSource,
+		workspace_member.NewWorkspaceMembersDataSource,
+		workspace_service_account.NewWorkspaceServiceAccountsDataSource,
 		rate_limit.NewRateLimitsDataSource,
 		compliance_settings.NewComplianceSettingsDataSource,
 		effective_spend_limit.NewEffectiveSpendLimitsDataSource,
