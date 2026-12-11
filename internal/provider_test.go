@@ -690,16 +690,16 @@ func TestWorkspacePin(t *testing.T) {
 	if errs := errorSummaries(resp); len(errs) != 0 || resp.ResourceData == nil {
 		t.Fatalf("without workspace_id the organization pin alone applies, got %v", errs)
 	}
-	if w := resp.Diagnostics.Warnings(); len(w) != 1 || strings.Contains(w[0].Detail(), "workspace") {
-		t.Fatalf("without workspace_id the run reports its organization only, got %v", w)
+	if w := resp.Diagnostics.Warnings(); len(w) != 0 {
+		t.Errorf("verified organization should not produce a warning, got %v", w)
 	}
 
 	resp = configure(t, map[string]string{"organization_id": testOrg, "workspace_id": testWorkspace, "base_url": api.URL})
 	if errs := errorSummaries(resp); len(errs) != 0 || resp.ResourceData == nil {
 		t.Fatalf("unexpected errors: %v", errs)
 	}
-	if w := resp.Diagnostics.Warnings(); len(w) != 1 || !strings.Contains(w[0].Detail(), testWorkspace) || !strings.Contains(w[0].Detail(), testOrg) {
-		t.Fatalf("a pinned run reports its workspace and organization, got %v", w)
+	if w := resp.Diagnostics.Warnings(); len(w) != 0 {
+		t.Errorf("verified workspace should not produce a warning, got %v", w)
 	}
 
 	// Credentials that act in another workspace of the same organization

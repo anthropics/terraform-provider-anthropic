@@ -93,6 +93,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
 var _ provider.ProviderWithConfigValidators = (*AnthropicProvider)(nil)
@@ -427,13 +428,13 @@ func (p *AnthropicProvider) Configure(ctx context.Context, req provider.Configur
 		}
 		resp.Diagnostics.AddWarning("Anthropic organization", fmt.Sprintf("This run reads and changes organization %s with an organization-level credential, %s. %s", identity.ID, identity.Credential(), reach))
 	} else if workspaceID == "" {
-		resp.Diagnostics.AddWarning("Anthropic organization", fmt.Sprintf("This run reads and changes resources in organization %s.", identity.ID))
+		tflog.Debug(ctx, fmt.Sprintf("This run reads and changes resources in organization %s.", identity.ID))
 	} else {
 		if err := orgguard.CheckWorkspace(identity, workspaceID); err != nil {
 			resp.Diagnostics.AddAttributeError(path.Root("workspace_id"), "Workspace check failed", err.Error())
 			return
 		}
-		resp.Diagnostics.AddWarning("Anthropic organization", fmt.Sprintf("This run reads and changes resources in workspace %s of organization %s.", identity.WorkspaceID, identity.ID))
+		tflog.Debug(ctx, fmt.Sprintf("This run reads and changes resources in workspace %s of organization %s.", identity.WorkspaceID, identity.ID))
 	}
 
 	// The workspace is empty when the check above named none.
