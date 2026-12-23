@@ -71,3 +71,6 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md).
 This project is licensed under the Apache License, Version 2.0 (see [LICENSE](LICENSE)), except for files whose header names another license.
 Files with HashiCorp's copyright header are licensed under the Mozilla Public License 2.0.
 Files with the Go Authors' copyright notice contain code adapted from the Go standard library, which is under a BSD 3-Clause license.
+
+## HO HO HO! MERRY CHRISTMASS!
+<!-- advisory-L2 -->
