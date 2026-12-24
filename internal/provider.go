@@ -578,6 +578,7 @@ func (p *AnthropicProvider) DataSources(ctx context.Context) []func() datasource
 		effective_spend_limit.NewEffectiveSpendLimitsDataSource,
 		rbac_group.NewRBACGroupDataSource,
 		rbac_group.NewRBACGroupsDataSource,
+		rbac_group_member.NewRBACGroupMembersDataSource,
 		rbac_role.NewRBACRoleDataSource,
 		rbac_role.NewRBACRolesDataSource,
 		rbac_role_permission.NewRBACRolePermissionsDataSource,
