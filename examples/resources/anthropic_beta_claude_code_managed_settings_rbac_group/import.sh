@@ -1,0 +1,1 @@
+terraform import anthropic_beta_claude_code_managed_settings_rbac_group.example_beta_claude_code_managed_settings_rbac_group '<rbac_group_id>'

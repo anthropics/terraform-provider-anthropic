@@ -40,6 +40,9 @@ import (
 	"github.com/anthropics/terraform-provider-anthropic/internal/services/beta_bedrock_agent"
 	"github.com/anthropics/terraform-provider-anthropic/internal/services/beta_bedrock_memory"
 	"github.com/anthropics/terraform-provider-anthropic/internal/services/beta_bedrock_memory_store"
+	"github.com/anthropics/terraform-provider-anthropic/internal/services/beta_claude_code_managed_settings_configuration"
+	"github.com/anthropics/terraform-provider-anthropic/internal/services/beta_claude_code_managed_settings_rbac_group"
+	"github.com/anthropics/terraform-provider-anthropic/internal/services/beta_claude_code_managed_settings_rbac_group_default"
 	"github.com/anthropics/terraform-provider-anthropic/internal/services/beta_claude_tag_bundle"
 	"github.com/anthropics/terraform-provider-anthropic/internal/services/beta_claude_tag_bundle_target"
 	"github.com/anthropics/terraform-provider-anthropic/internal/services/beta_claude_tag_slack_channel"
@@ -546,6 +549,9 @@ func (p *AnthropicProvider) Resources(ctx context.Context) []func() resource.Res
 		beta_claude_tag_slack_channel.NewResource,
 		beta_claude_tag_slack_workspace.NewResource,
 		beta_claude_tag_bundle_target.NewResource,
+		beta_claude_code_managed_settings_configuration.NewResource,
+		beta_claude_code_managed_settings_rbac_group.NewResource,
+		beta_claude_code_managed_settings_rbac_group_default.NewResource,
 		beta_bedrock_agent.NewResource,
 		beta_bedrock_memory_store.NewResource,
 		beta_bedrock_memory.NewResource,
@@ -627,6 +633,10 @@ func (p *AnthropicProvider) DataSources(ctx context.Context) []func() datasource
 		beta_claude_tag_bundle.NewBetaClaudeTagBundlesDataSource,
 		beta_claude_tag_bundle_target.NewBetaClaudeTagBundleTargetDataSource,
 		beta_claude_tag_bundle_target.NewBetaClaudeTagBundleTargetsDataSource,
+		beta_claude_code_managed_settings_configuration.NewBetaClaudeCodeManagedSettingsConfigurationDataSource,
+		beta_claude_code_managed_settings_rbac_group.NewBetaClaudeCodeManagedSettingsRBACGroupDataSource,
+		beta_claude_code_managed_settings_rbac_group.NewBetaClaudeCodeManagedSettingsRBACGroupsDataSource,
+		beta_claude_code_managed_settings_rbac_group_default.NewBetaClaudeCodeManagedSettingsRBACGroupDefaultDataSource,
 		beta_bedrock_agent.NewBetaBedrockAgentDataSource,
 		beta_bedrock_agent.NewBetaBedrockAgentsDataSource,
 		beta_bedrock_memory_store.NewBetaBedrockMemoryStoreDataSource,
@@ -674,6 +684,9 @@ func (data AnthropicProviderModel) extendHeaders(client *anthropic.Client) {
 			&client.Beta.Organization.ClaudeTag.Bundles.Credentials.Options,
 			&client.Beta.Organization.ClaudeTag.Bundles.Domains.Options,
 			&client.Beta.Organization.ClaudeTag.Bundles.Targets.Options,
+			&client.Beta.Organization.ClaudeCode.ManagedSettings.Configuration.Options,
+			&client.Beta.Organization.ClaudeCode.ManagedSettings.RBACGroups.Options,
+			&client.Beta.Organization.ClaudeCode.ManagedSettings.RBACGroupDefault.Options,
 			&client.Beta.Bedrock.Agents.Options,
 			&client.Beta.Bedrock.Agents.Versions.Options,
 			&client.Beta.Bedrock.MemoryStores.Options,

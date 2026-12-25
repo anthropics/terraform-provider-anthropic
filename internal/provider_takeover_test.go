@@ -53,6 +53,13 @@ var takenOver = []struct{ typeName, config, answer, state, other string }{
 		other:    `{"id": "btgt_2", "bundle_id": "capp_1", "type": "slack_channel", "slack_channel_id": "slch_2"}`,
 	},
 	{
+		typeName: "anthropic_beta_claude_code_managed_settings_rbac_group",
+		config:   `{"rbac_group_id": "rbac_group_1", "settings": "{\"permissions\": {}}"}`,
+		answer:   `{"rbac_group_id": "rbac_group_1", "settings": {"permissions": {}}, "rbac_group_status": {"type": "active"}, "created_at": "2026-10-06T00:00:00Z", "updated_at": "2026-10-06T00:00:00Z"}`,
+		state:    `{"id": "rbac_group_1", "rbac_group_id": "rbac_group_1", "settings": "{\"permissions\": {}}"}`,
+		other:    `{"id": "rbac_group_2", "rbac_group_id": "rbac_group_2", "settings": "{\"permissions\": {}}"}`,
+	},
+	{
 		typeName: "anthropic_beta_claude_tag_slack_channel",
 		config:   `{"slack": {"workspace_id": "T1", "channel_id": "C1"}, "settings": {"enabled": false}}`,
 		answer:   `{"id": "slch_1", "slack": {"workspace_id": "T1", "channel_id": "C1"}, "settings": {"enabled": false}}`,

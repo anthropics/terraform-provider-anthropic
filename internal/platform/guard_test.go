@@ -785,6 +785,11 @@ func TestAGroupIsReachedFromAnyOrganization(t *testing.T) {
 		}
 	}
 	for name := range known {
+		// Claude Code managed settings name an RBAC Group, but the mode, the order
+		// and the documents are one organization's.
+		if strings.Contains(name, "_managed_settings_") {
+			continue
+		}
 		if strings.Contains(name, "rbac_group") && !strings.HasSuffix(name, "s") && !platform.SharedTypes()[name] {
 			t.Errorf("%s is missing from sharedByOrganizations", name)
 		}
@@ -1084,6 +1089,9 @@ func TestTheServedTableNamesRealTypes(t *testing.T) {
 func TestEveryResourceTypeSaysWhetherItLivesInAWorkspace(t *testing.T) {
 	organizationLevel := map[string]bool{}
 	for _, name := range []string{
+		"anthropic_beta_claude_code_managed_settings_configuration",
+		"anthropic_beta_claude_code_managed_settings_rbac_group",
+		"anthropic_beta_claude_code_managed_settings_rbac_group_default",
 		"anthropic_beta_claude_tag_bundle_target",
 		"anthropic_beta_claude_tag_slack_channel",
 		"anthropic_beta_claude_tag_slack_workspace",
